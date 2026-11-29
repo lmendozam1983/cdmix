@@ -244,8 +244,8 @@
 
     <main class="w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
 
-        <!-- Contenedor oculto para la API oficial de YouTube -->
-        <div class="w-0 h-0 overflow-hidden pointer-events-none absolute">
+        <!-- Contenedor compatible con iOS/Safari (dimensiones mínimas activas pero invisible) -->
+        <div style="position: fixed; bottom: 0; right: 0; width: 200px; height: 200px; opacity: 0.001; pointer-events: none; z-index: -10; overflow: hidden;">
             <div id="youtube-player"></div>
         </div>
 
@@ -507,13 +507,14 @@
         function onYouTubeIframeAPIReady() {
             if (!currentYoutubeId) return;
             ytPlayer = new YT.Player('youtube-player', {
-                height: '0',
-                width: '0',
+                height: '200',
+                width: '200',
                 videoId: currentYoutubeId,
                 playerVars: {
                     'playsinline': 1,
                     'controls': 0,
-                    'rel': 0
+                    'rel': 0,
+                    'origin': window.location.origin
                 },
                 events: {
                     'onReady': () => {
@@ -527,9 +528,19 @@
                             pendingAutoplay = false;
                         }
                     },
-                    'onStateChange': onPlayerStateChange
+                    'onStateChange': onPlayerStateChange,
+                    'onError': onPlayerError
                 }
             });
+        }
+
+        function onPlayerError(event) {
+            // Código 101 o 150 = el dueño del video bloqueó la reproducción externa en YouTube
+            document.getElementById('lcd-state').innerText = 'NO EMBED';
+            const items = document.querySelectorAll('.track-item');
+            if (currentIndex < items.length - 1) {
+                setTimeout(() => items[currentIndex + 1].click(), 1200);
+            }
         }
 
         function onPlayerStateChange(event) {
@@ -537,7 +548,9 @@
             const btn = document.getElementById('btn-play');
             const miniBtn = document.getElementById('mini-btn-play');
 
-            if (event.data === YT.PlayerState.PLAYING) {
+            if (event.data === YT.PlayerState.BUFFERING) {
+                document.getElementById('lcd-state').innerText = 'LOAD...';
+            } else if (event.data === YT.PlayerState.PLAYING) {
                 cd.classList.add('spinning');
                 btn.innerText = '⏸';
                 miniBtn.innerText = '⏸';
@@ -572,6 +585,7 @@
             document.getElementById('player-title').innerText = title;
             document.getElementById('player-artist').innerText = artist;
             document.getElementById('lcd-track-num').innerText = trkLabel;
+            document.getElementById('lcd-state').innerText = 'LOAD...';
             document.getElementById('mini-title').innerText = title;
             document.getElementById('mini-track-num').innerText = trkLabel;
             document.getElementById('progress-bar').value = 0;
@@ -589,6 +603,7 @@
 
             if (playerReady && ytPlayer) {
                 ytPlayer.loadVideoById(currentYoutubeId);
+                ytPlayer.playVideo();
             } else {
                 pendingAutoplay = true;
             }
@@ -597,6 +612,7 @@
 
         function playAudio() {
             if (!currentYoutubeId) return;
+            document.getElementById('lcd-state').innerText = 'LOAD...';
             if (playerReady && ytPlayer) {
                 ytPlayer.playVideo();
             } else {
