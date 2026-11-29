@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ mixtape.title }} - CD Mix_LMM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Press+Start+2P&family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning {
+            animation: spin 4s linear infinite;
+            will-change: transform;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .spinning { animation: none; }
+        }
+
+        /* Animación de ecualizador en la pista activa */
+        @keyframes eq-bar {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .eq-bar-1 { animation: eq-bar 0.6s ease-in-out infinite; }
+        .eq-bar-2 { animation: eq-bar 0.4s ease-in-out infinite 0.15s; }
+        .eq-bar-3 { animation: eq-bar 0.5s ease-in-out infinite 0.3s; }
+
+        /* Disco CD */
+        .cd-disc {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: conic-gradient(from 45deg, #b0e0e6, #e6beae, #d8bfd8, #afeeee, #fdfd96, #b0e0e6);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25), inset 0 0 18px rgba(255,255,255,0.75);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: box-shadow 0.4s ease;
+        }
+        body.night-mode .cd-disc {
+            box-shadow: 0 0 30px rgba(135, 206, 250, 0.35), inset 0 0 20px rgba(255,255,255,0.85);
+        }
+
+        .cd-center-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(240, 240, 240, 0.85);
+            border: 2px solid rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .cd-hole {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #b3d4dd;
+            transition: background-color 0.4s ease;
+        }
+        body.night-mode .cd-hole {
+            background: #0f172a;
+        }
+
+        .cd-title-text {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-5deg);
+            font-family: 'Caveat', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            width: 125px;
+            max-height: 40px;
+            text-align: center;
+            line-height: 1.1;
+            overflow: hidden;
+            word-break: normal;
+            overflow-wrap: break-word;
+            z-index: 10;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .cd-phrase-text {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%) rotate(3deg);
+            font-family: 'Caveat', cursive;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2b2b2b;
+            width: 125px;
+            max-height: 38px;
+            text-align: center;
+            line-height: 1.1;
+            overflow: hidden;
+            word-break: normal;
+            overflow-wrap: break-word;
+            z-index: 10;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Carta estilo Post-it */
+        .notebook-paper {
+            width: 185px;
+            height: 185px;
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.18), 0 4px 6px -2px rgba(0, 0, 0, 0.1), inset 0 18px 20px -15px rgba(255, 255, 255, 0.6);
+            border-bottom-right-radius: 18px 4px;
+            padding: 20px 14px 14px 14px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .notebook-paper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            background: rgba(234, 179, 8, 0.18);
+        }
+
+        .notebook-text {
+            font-family: 'Caveat', cursive;
+            font-size: 18px;
+            line-height: 22px;
+            color: #1e293b;
+            white-space: pre-wrap;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        /* Reproductor Estilo Discman Y2K */
+        .discman-body {
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e1);
+            border: 2px solid #94a3b8;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 2px 3px rgba(255,255,255,0.9);
+        }
+        .discman-lcd {
+            background: #8bac0f;
+            border: 3px inset #64748b;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+            font-family: 'VT323', monospace;
+            color: #0f380f;
+            transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+        }
+        body.night-mode .discman-lcd {
+            background: #064e3b;
+            color: #6ee7b7;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.7), 0 0 12px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Barra de progreso táctil estilo LCD retro */
+        .lcd-progress {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            background: rgba(15, 56, 15, 0.22);
+            border: 1px solid #0f380f;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        .lcd-progress::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 20px;
+            background: #0f380f;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .lcd-progress::-moz-range-thumb {
+            width: 16px;
+            height: 20px;
+            background: #0f380f;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        body.night-mode .lcd-progress {
+            background: rgba(110, 231, 183, 0.18);
+            border-color: #6ee7b7;
+        }
+        body.night-mode .lcd-progress::-webkit-slider-thumb {
+            background: #6ee7b7;
+        }
+        body.night-mode .lcd-progress::-moz-range-thumb {
+            background: #6ee7b7;
+        }
+
+        .discman-btn {
+            background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+            border: 1px solid #64748b;
+            box-shadow: 0 3px 0 #475569, 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.08s ease;
+        }
+        .discman-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #475569, 0 2px 3px rgba(0,0,0,0.2);
+        }
+        .discman-btn-play {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+            border: 1px solid #1d4ed8;
+            box-shadow: 0 3px 0 #1e3a8a, 0 4px 8px rgba(37, 99, 235, 0.35);
+        }
+        .discman-btn-play:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e3a8a;
+        }
+    </style>
+</head>
+<body class="bg-[#b3d4dd] min-h-screen font-['Inter',sans-serif] flex flex-col items-center transition-colors duration-500">
+
+    <header class="w-full h-16 bg-white/95 backdrop-blur border-b flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30 transition-colors duration-500" id="main-header">
+        <div class="w-8 sm:w-9 shrink-0"></div>
+        <a href="/" class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="font-['Press_Start_2P'] text-xs sm:text-base text-[#090909] whitespace-nowrap" id="header-title">CD_Mix</h1>
+            <span class="font-['Caveat'] text-xl sm:text-2xl text-[#26588b] -rotate-6 whitespace-nowrap" id="header-sub">for you</span>
+        </a>
+        <button onclick="toggleNightMode()" id="btn-night" title="Modo Nocturno"
+                class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-base shadow-sm transition-all shrink-0">
+            🌙
+        </button>
+    </header>
+
+    <main class="w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
+
+        <!-- Contenedor oculto para la API oficial de YouTube -->
+        <div class="w-0 h-0 overflow-hidden pointer-events-none absolute">
+            <div id="youtube-player"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLUMNA IZQUIERDA: Visualizador Disco + Post-it + Reproductor Discman (Fija en PC) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-22 flex flex-col gap-5">
+
+                <!-- Visualizador Disco + Post-it Responsivo -->
+                <div class="relative w-full min-h-[345px] sm:min-h-0 sm:h-[235px] flex flex-col sm:flex-row items-center justify-center">
+                    <div class="relative sm:absolute sm:right-2 sm:top-3 z-10 rotate-[6deg]">
+                        <div class="cd-disc" id="cd-visual">
+                            <span class="cd-title-text">{{ mixtape.title }}</span>
+                            <div class="cd-center-ring"><div class="cd-hole"></div></div>
+                            {% if mixtape.disc_phrase %}
+                            <span class="cd-phrase-text">{{ mixtape.disc_phrase }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="relative -mt-5 sm:mt-0 sm:absolute sm:left-2 sm:top-3 z-20 sm:z-0 rotate-[-4deg] sm:rotate-[-5deg]">
+                        <div class="notebook-paper rounded-sm">
+                            <p class="notebook-text">{{ mixtape.note_text }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reproductor Estilo Discman Y2K -->
+                <div id="main-discman" class="w-full discman-body rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between text-[10px] font-bold tracking-widest text-slate-600 uppercase px-1">
+                        <span>PORTABLE CD PLAYER</span>
+                        <span id="disc-status">● AUTO-NEXT ON</span>
+                    </div>
+
+                    <!-- Pantalla LCD con Línea de Tiempo y Minutos/Segundos -->
+                    <div class="discman-lcd rounded-lg px-3 py-2.5 flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="overflow-hidden flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span id="lcd-track-num" class="text-lg font-bold leading-none">TRK 01</span>
+                                    <span id="lcd-state" class="text-xs px-1 border border-current rounded leading-none">STOP</span>
+                                </div>
+                                <p id="player-title" class="text-xl font-bold truncate leading-tight mt-0.5">
+                                    {% if first_track %}{{ first_track.title }}{% else %}Selecciona una canción{% endif %}
+                                </p>
+                                <p id="player-artist" class="text-sm opacity-80 truncate leading-none">
+                                    {% if first_track %}{{ first_track.artist }}{% endif %}
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0 font-bold text-sm leading-tight">
+                                <div>CD-DA</div>
+                                <div class="text-xs opacity-75">STEREO</div>
+                            </div>
+                        </div>
+
+                        <!-- Línea de tiempo y contador MM:SS -->
+                        <div class="pt-1 border-t border-current/25 flex flex-col gap-1">
+                            <input type="range" id="progress-bar" class="lcd-progress" value="0" min="0" max="100" step="0.1"
+                                   oninput="onSeekInput(this.value)" onchange="seekAudio(this.value)">
+                            <div class="flex items-center justify-between text-sm font-bold leading-none">
+                                <span id="time-current">00:00</span>
+                                <span id="time-duration">00:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botonera física 3D con áreas táctiles cómodas (44px) -->
+                    <div class="flex items-center justify-center gap-3.5 pt-1 pb-0.5">
+                        <button onclick="prevTrack()" title="Anterior"
+                                class="discman-btn min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-700 text-sm font-bold">
+                            ⏮
+                        </button>
+
+                        <button id="btn-play" onclick="togglePlayPause()" title="Reproducir / Pausar"
+                                class="discman-btn-play min-w-[64px] min-h-[46px] rounded-xl flex items-center justify-center text-white text-lg font-bold">
+                            ▶
+                        </button>
+
+                        <button onclick="stopAudio()" title="Detener"
+                                class="discman-btn min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-700 hover:text-red-600 text-sm font-bold">
+                            ⏹
+                        </button>
+
+                        <button onclick="nextTrack()" title="Siguiente"
+                                class="discman-btn min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-700 text-sm font-bold">
+                            ⏭
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Tracklist + Visor de Letras + Compartir -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+
+                <!-- Tracklist -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
+                    <h3 class="font-bold text-gray-700 mb-3 text-sm border-b pb-2">Lista de Pistas:</h3>
+                    <ul class="space-y-1.5">
+                        {% for track in mixtape.tracks.all %}
+                        <li onclick="selectTrack('{{ track.youtube_id }}', '{{ track.title|escapejs }}', '{{ track.artist|escapejs }}', `{{ track.lyrics|escapejs }}`, {{ forloop.counter0 }})" 
+                            class="track-item min-h-[48px] flex items-center justify-between p-2.5 rounded-xl hover:bg-blue-50 cursor-pointer border border-transparent hover:border-blue-200 transition-all">
+                            <div class="flex items-center gap-3 overflow-hidden pr-2">
+                                <span class="text-xs font-mono font-bold text-gray-400 shrink-0">{{ forloop.counter|stringformat:"02d" }}</span>
+                                <div class="truncate">
+                                    <p class="text-sm font-semibold text-gray-800 truncate">{{ track.title }}</p>
+                                    {% if track.artist %}<p class="text-xs text-gray-500 truncate">{{ track.artist }}</p>{% endif %}
+                                </div>
+                            </div>
+                            <div class="track-badge text-blue-600 text-xs font-bold shrink-0 flex items-center gap-1">
+                                <span>▶ Reproducir</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Visor de Letras -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200">
+                    <h4 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-2">📜 Letra de la canción</h4>
+                    <div id="lyrics-container" class="text-sm text-gray-700 leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap italic">
+                        {% if first_track and first_track.lyrics %}
+                            {{ first_track.lyrics }}
+                        {% else %}
+                            <span class="text-gray-400 not-italic">Esta canción no tiene letra guardada.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Compartir -->
+                <div class="flex gap-2.5 w-full">
+                    <button onclick="navigator.clipboard.writeText(window.location.href); alert('¡Enlace copiado!');" 
+                            class="flex-1 min-h-[44px] bg-white border py-2.5 rounded-xl font-semibold text-sm hover:bg-gray-50 shadow-sm">
+                        🔗 Copiar Enlace
+                    </button>
+                    <a href="https://api.whatsapp.com/send?text=¡Te%20hice%20un%20CD!%20Escúchalo%20aquí:%20" id="ws-share" target="_blank"
+                       class="min-h-[44px] bg-green-600 text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-green-700 flex items-center justify-center shadow-sm">
+                        WhatsApp
+                    </a>
+                </div>
+
+                <a href="/" class="text-xs text-gray-600 underline text-center pb-4" id="create-another-link">Crear otro CD</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Mini-Barra Flotante Inferior en Móviles (aparece al hacer scroll lejos del Discman) -->
+    <div id="mobile-mini-player" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 translate-y-full transition-transform duration-300 bg-slate-900/95 backdrop-blur border-t border-slate-700 px-3 py-2.5 flex items-center justify-between gap-2 text-white shadow-2xl">
+        <div class="overflow-hidden flex-1">
+            <div class="flex items-center gap-1.5">
+                <span id="mini-track-num" class="font-['VT323'] text-sm text-emerald-400">TRK 01</span>
+                <span id="mini-time" class="font-['VT323'] text-xs text-slate-400">00:00</span>
+            </div>
+            <p id="mini-title" class="text-xs font-bold truncate">
+                {% if first_track %}{{ first_track.title }}{% else %}Selecciona una canción{% endif %}
+            </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="prevTrack()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs">⏮</button>
+            <button id="mini-btn-play" onclick="togglePlayPause()" class="w-10 h-9 rounded-lg bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-sm font-bold">▶</button>
+            <button onclick="nextTrack()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs">⏭</button>
+        </div>
+    </div>
+
+    <!-- Footer Retro Y2K -->
+    <footer id="main-footer" class="w-full mt-auto py-5 px-4 bg-white/80 backdrop-blur border-t border-slate-300/80 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-600 transition-colors duration-500">
+        <span class="font-['Press_Start_2P'] text-[10px] text-slate-700" id="footer-brand">CD_Mix</span>
+        <span class="hidden sm:inline text-slate-400">•</span>
+        <a href="https://github.com/lmendozam1983" target="_blank" rel="noopener noreferrer" id="footer-github"
+           class="inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-blue-600 bg-slate-100 hover:bg-white border border-slate-300 px-3 py-1.5 rounded-full shadow-sm transition-all">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span>github.com</span>
+        </a>
+    </footer>
+
+    <!-- API Oficial de YouTube -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        document.getElementById('ws-share').href += encodeURIComponent(window.location.href);
+
+        let currentYoutubeId = "{% if first_track %}{{ first_track.youtube_id }}{% endif %}";
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isNightMode = false;
+        let ytPlayer = null;
+        let playerReady = false;
+        let pendingAutoplay = false;
+        let progressInterval = null;
+        let isSeeking = false;
+
+        // Mostrar mini-reproductor flotante en móvil cuando el Discman sale de pantalla
+        const discmanEl = document.getElementById('main-discman');
+        const miniPlayerEl = document.getElementById('mobile-mini-player');
+        if (discmanEl && miniPlayerEl && 'IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        miniPlayerEl.classList.remove('translate-y-full');
+                    } else {
+                        miniPlayerEl.classList.add('translate-y-full');
+                    }
+                });
+            }, { threshold: 0.1 });
+            observer.observe(discmanEl);
+        }
+
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds) || seconds < 0) return "00:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startProgressTimer() {
+            stopProgressTimer();
+            progressInterval = setInterval(() => {
+                if (playerReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && !isSeeking) {
+                    const current = ytPlayer.getCurrentTime() || 0;
+                    const duration = ytPlayer.getDuration() || 0;
+                    const formattedCurrent = formatTime(current);
+                    document.getElementById('time-current').innerText = formattedCurrent;
+                    document.getElementById('time-duration').innerText = formatTime(duration);
+                    document.getElementById('mini-time').innerText = formattedCurrent;
+
+                    if (duration > 0) {
+                        const percent = (current / duration) * 100;
+                        document.getElementById('progress-bar').value = percent;
+                    }
+                }
+            }, 500);
+        }
+
+        function stopProgressTimer() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        function onSeekInput(percent) {
+            isSeeking = true;
+            if (playerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+                const duration = ytPlayer.getDuration() || 0;
+                const previewSeconds = (percent / 100) * duration;
+                document.getElementById('time-current').innerText = formatTime(previewSeconds);
+            }
+        }
+
+        function seekAudio(percent) {
+            if (playerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+                const duration = ytPlayer.getDuration() || 0;
+                const seekSeconds = (percent / 100) * duration;
+                ytPlayer.seekTo(seekSeconds, true);
+            }
+            isSeeking = false;
+        }
+
+        function onYouTubeIframeAPIReady() {
+            if (!currentYoutubeId) return;
+            ytPlayer = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: currentYoutubeId,
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'rel': 0
+                },
+                events: {
+                    'onReady': () => {
+                        playerReady = true;
+                        const duration = ytPlayer.getDuration() || 0;
+                        if (duration > 0) {
+                            document.getElementById('time-duration').innerText = formatTime(duration);
+                        }
+                        if (pendingAutoplay) {
+                            ytPlayer.playVideo();
+                            pendingAutoplay = false;
+                        }
+                    },
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            const cd = document.getElementById('cd-visual');
+            const btn = document.getElementById('btn-play');
+            const miniBtn = document.getElementById('mini-btn-play');
+
+            if (event.data === YT.PlayerState.PLAYING) {
+                cd.classList.add('spinning');
+                btn.innerText = '⏸';
+                miniBtn.innerText = '⏸';
+                document.getElementById('lcd-state').innerText = 'PLAY ▶';
+                isPlaying = true;
+                startProgressTimer();
+                updateActiveTrackUI();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+                cd.classList.remove('spinning');
+                btn.innerText = '▶';
+                miniBtn.innerText = '▶';
+                document.getElementById('lcd-state').innerText = 'PAUSE ❚❚';
+                isPlaying = false;
+                stopProgressTimer();
+                updateActiveTrackUI();
+            } else if (event.data === YT.PlayerState.ENDED) {
+                stopProgressTimer();
+                const items = document.querySelectorAll('.track-item');
+                if (currentIndex < items.length - 1) {
+                    items[currentIndex + 1].click();
+                } else {
+                    stopAudio();
+                }
+            }
+        }
+
+        function selectTrack(youtubeId, title, artist, lyrics, index = 0) {
+            currentYoutubeId = youtubeId;
+            currentIndex = index;
+            const trkLabel = `TRK ${String(index + 1).padStart(2, '0')}`;
+
+            document.getElementById('player-title').innerText = title;
+            document.getElementById('player-artist').innerText = artist;
+            document.getElementById('lcd-track-num').innerText = trkLabel;
+            document.getElementById('mini-title').innerText = title;
+            document.getElementById('mini-track-num').innerText = trkLabel;
+            document.getElementById('progress-bar').value = 0;
+            document.getElementById('time-current').innerText = "00:00";
+            document.getElementById('time-duration').innerText = "00:00";
+            document.getElementById('mini-time').innerText = "00:00";
+            
+            const lyricsContainer = document.getElementById('lyrics-container');
+            if (lyrics && lyrics.trim() !== "") {
+                lyricsContainer.innerText = lyrics;
+                lyricsContainer.classList.remove('not-italic');
+            } else {
+                lyricsContainer.innerHTML = '<span class="text-gray-400 not-italic">Esta canción no tiene letra guardada.</span>';
+            }
+
+            if (playerReady && ytPlayer) {
+                ytPlayer.loadVideoById(currentYoutubeId);
+            } else {
+                pendingAutoplay = true;
+            }
+            updateActiveTrackUI();
+        }
+
+        function playAudio() {
+            if (!currentYoutubeId) return;
+            if (playerReady && ytPlayer) {
+                ytPlayer.playVideo();
+            } else {
+                pendingAutoplay = true;
+            }
+        }
+
+        function togglePlayPause() {
+            if (!currentYoutubeId) return;
+            if (isPlaying) {
+                if (playerReady && ytPlayer) ytPlayer.pauseVideo();
+            } else {
+                playAudio();
+            }
+        }
+
+        function stopAudio() {
+            const cd = document.getElementById('cd-visual');
+            const btn = document.getElementById('btn-play');
+            const miniBtn = document.getElementById('mini-btn-play');
+
+            stopProgressTimer();
+            if (playerReady && ytPlayer) {
+                ytPlayer.stopVideo();
+                ytPlayer.seekTo(0);
+            }
+            cd.classList.remove('spinning');
+            btn.innerText = '▶';
+            miniBtn.innerText = '▶';
+            document.getElementById('lcd-state').innerText = 'STOP ■';
+            document.getElementById('progress-bar').value = 0;
+            document.getElementById('time-current').innerText = "00:00";
+            document.getElementById('mini-time').innerText = "00:00";
+            isPlaying = false;
+            updateActiveTrackUI();
+        }
+
+        function nextTrack() {
+            const items = document.querySelectorAll('.track-item');
+            if (items.length === 0) return;
+            const nextIdx = (currentIndex + 1) % items.length;
+            items[nextIdx].click();
+        }
+
+        function prevTrack() {
+            const items = document.querySelectorAll('.track-item');
+            if (items.length === 0) return;
+            const prevIdx = (currentIndex - 1 + items.length) % items.length;
+            items[prevIdx].click();
+        }
+
+        function updateActiveTrackUI() {
+            const items = document.querySelectorAll('.track-item');
+            items.forEach((item, idx) => {
+                const badge = item.querySelector('.track-badge');
+                if (idx === currentIndex) {
+                    item.classList.add('bg-blue-50', 'border-blue-300');
+                    if (isPlaying) {
+                        badge.innerHTML = `
+                            <span class="inline-flex items-end gap-0.5 h-3.5 mr-1">
+                                <span class="w-1 bg-blue-600 rounded-full eq-bar-1"></span>
+                                <span class="w-1 bg-blue-600 rounded-full eq-bar-2"></span>
+                                <span class="w-1 bg-blue-600 rounded-full eq-bar-3"></span>
+                            </span>
+                            <span>Sonando</span>
+                        `;
+                    } else {
+                        badge.innerHTML = '<span>● Seleccionada</span>';
+                    }
+                } else {
+                    item.classList.remove('bg-blue-50', 'border-blue-300');
+                    badge.innerHTML = '<span>▶ Reproducir</span>';
+                }
+            });
+        }
+
+        function toggleNightMode() {
+            isNightMode = !isNightMode;
+            const body = document.body;
+            const header = document.getElementById('main-header');
+            const headerTitle = document.getElementById('header-title');
+            const headerSub = document.getElementById('header-sub');
+            const btnNight = document.getElementById('btn-night');
+            const footer = document.getElementById('main-footer');
+            const footerBrand = document.getElementById('footer-brand');
+            const footerGithub = document.getElementById('footer-github');
+            const createLink = document.getElementById('create-another-link');
+
+            if (isNightMode) {
+                body.classList.remove('bg-[#b3d4dd]');
+                body.classList.add('bg-slate-900', 'night-mode');
+                header.classList.replace('bg-white/95', 'bg-slate-950/95');
+                header.classList.add('border-slate-800');
+                headerTitle.classList.replace('text-[#090909]', 'text-white');
+                headerSub.classList.replace('text-[#26588b]', 'text-sky-400');
+                btnNight.innerText = '☀️';
+                btnNight.classList.replace('bg-slate-100', 'bg-slate-800');
+                btnNight.classList.replace('border-slate-300', 'border-slate-700');
+
+                if (createLink) createLink.classList.replace('text-gray-600', 'text-slate-300');
+
+                if (footer) {
+                    footer.classList.replace('bg-white/80', 'bg-slate-950/90');
+                    footer.classList.replace('border-slate-300/80', 'border-slate-800');
+                    footerBrand.classList.replace('text-slate-700', 'text-slate-300');
+                    footerGithub.classList.replace('bg-slate-100', 'bg-slate-800');
+                    footerGithub.classList.replace('text-slate-800', 'text-slate-200');
+                    footerGithub.classList.replace('border-slate-300', 'border-slate-700');
+                }
+            } else {
+                body.classList.remove('bg-slate-900', 'night-mode');
+                body.classList.add('bg-[#b3d4dd]');
+                header.classList.replace('bg-slate-950/95', 'bg-white/95');
+                header.classList.remove('border-slate-800');
+                headerTitle.classList.replace('text-white', 'text-[#090909]');
+                headerSub.classList.replace('text-sky-400', 'text-[#26588b]');
+                btnNight.innerText = '🌙';
+                btnNight.classList.replace('bg-slate-800', 'bg-slate-100');
+                btnNight.classList.replace('border-slate-700', 'border-slate-300');
+
+                if (createLink) createLink.classList.replace('text-slate-300', 'text-gray-600');
+
+                if (footer) {
+                    footer.classList.replace('bg-slate-950/90', 'bg-white/80');
+                    footer.classList.replace('border-slate-800', 'border-slate-300/80');
+                    footerBrand.classList.replace('text-slate-300', 'text-slate-700');
+                    footerGithub.classList.replace('bg-slate-800', 'bg-slate-100');
+                    footerGithub.classList.replace('text-slate-200', 'text-slate-800');
+                    footerGithub.classList.replace('border-slate-700', 'border-slate-300');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
