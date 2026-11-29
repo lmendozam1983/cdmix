@@ -167,46 +167,6 @@
             box-shadow: inset 0 2px 8px rgba(0,0,0,0.7), 0 0 12px rgba(16, 185, 129, 0.35);
         }
 
-        /* Barra de progreso táctil estilo LCD retro */
-        .lcd-progress {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 10px;
-            background: rgba(15, 56, 15, 0.22);
-            border: 1px solid #0f380f;
-            border-radius: 4px;
-            outline: none;
-            cursor: pointer;
-        }
-        .lcd-progress::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 20px;
-            background: #0f380f;
-            border-radius: 3px;
-            cursor: pointer;
-        }
-        .lcd-progress::-moz-range-thumb {
-            width: 16px;
-            height: 20px;
-            background: #0f380f;
-            border: none;
-            border-radius: 3px;
-            cursor: pointer;
-        }
-        body.night-mode .lcd-progress {
-            background: rgba(110, 231, 183, 0.18);
-            border-color: #6ee7b7;
-        }
-        body.night-mode .lcd-progress::-webkit-slider-thumb {
-            background: #6ee7b7;
-        }
-        body.night-mode .lcd-progress::-moz-range-thumb {
-            background: #6ee7b7;
-        }
-
         .discman-btn {
             background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
             border: 1px solid #64748b;
@@ -272,21 +232,29 @@
                 <div id="main-discman" class="w-full discman-body rounded-2xl p-4 flex flex-col gap-3">
                     <div class="flex items-center justify-between text-[10px] font-bold tracking-widest text-slate-600 uppercase px-1">
                         <span>PORTABLE CD PLAYER</span>
-                        <span id="disc-status">● AUTO-NEXT ON</span>
+                        <span id="disc-status">● DIRECT STREAM</span>
                     </div>
 
-                    <!-- Monitor de Video Universal (Visible y tocable para desbloquear audio en iOS) -->
-                    <div id="yt-monitor-wrapper" class="w-full rounded-xl overflow-hidden border-2 border-slate-400 bg-black shadow-inner relative" style="height: 150px;">
-                        <div id="youtube-player" class="w-full h-full"></div>
+                    <!-- Monitor de Video Universal (Iframe directo compatible nativo con Safari iOS, Android y PC) -->
+                    <div id="yt-monitor-wrapper" class="w-full rounded-xl overflow-hidden border-2 border-slate-400 bg-black shadow-inner relative" style="height: 170px;">
+                        <iframe id="yt-iframe"
+                                class="w-full h-full"
+                                src="{% if first_track %}https://www.youtube.com/embed/{{ first_track.youtube_id }}?playsinline=1&rel=0&modestbranding=1{% endif %}"
+                                title="Reproductor CD Mix"
+                                frameborder="0"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen>
+                        </iframe>
                     </div>
 
-                    <!-- Pantalla LCD con Línea de Tiempo y Minutos/Segundos -->
-                    <div class="discman-lcd rounded-lg px-3 py-2.5 flex flex-col gap-2">
+                    <!-- Pantalla LCD Retro -->
+                    <div class="discman-lcd rounded-lg px-3 py-2.5 flex flex-col gap-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="overflow-hidden flex-1">
                                 <div class="flex items-center gap-2">
                                     <span id="lcd-track-num" class="text-lg font-bold leading-none">TRK 01</span>
-                                    <span id="lcd-state" class="text-xs px-1 border border-current rounded leading-none">STOP</span>
+                                    <span id="lcd-state" class="text-xs px-1 border border-current rounded leading-none">READY</span>
                                 </div>
                                 <p id="player-title" class="text-xl font-bold truncate leading-tight mt-0.5">
                                     {% if first_track %}{{ first_track.title }}{% else %}Selecciona una canción{% endif %}
@@ -300,15 +268,9 @@
                                 <div class="text-xs opacity-75">STEREO</div>
                             </div>
                         </div>
-
-                        <!-- Línea de tiempo y contador MM:SS -->
-                        <div class="pt-1 border-t border-current/25 flex flex-col gap-1">
-                            <input type="range" id="progress-bar" class="lcd-progress" value="0" min="0" max="100" step="0.1"
-                                   oninput="onSeekInput(this.value)" onchange="seekAudio(this.value)">
-                            <div class="flex items-center justify-between text-sm font-bold leading-none">
-                                <span id="time-current">00:00</span>
-                                <span id="time-duration">00:00</span>
-                            </div>
+                        <div class="pt-1 border-t border-current/25 flex items-center justify-between text-xs font-bold leading-none opacity-85">
+                            <span>iOS / ANDROID SAFE</span>
+                            <span>TAP VIDEO IF PAUSED</span>
                         </div>
                     </div>
 
@@ -319,7 +281,7 @@
                             ⏮
                         </button>
 
-                        <button id="btn-play" onclick="togglePlayPause()" title="Reproducir / Pausar"
+                        <button id="btn-play" onclick="playCurrentTrack()" title="Reproducir / Recargar"
                                 class="discman-btn-play min-w-[64px] min-h-[46px] rounded-xl flex items-center justify-center text-white text-lg font-bold">
                             ▶
                         </button>
@@ -396,7 +358,7 @@
         <div class="overflow-hidden flex-1">
             <div class="flex items-center gap-1.5">
                 <span id="mini-track-num" class="font-['VT323'] text-sm text-emerald-400">TRK 01</span>
-                <span id="mini-time" class="font-['VT323'] text-xs text-slate-400">00:00</span>
+                <span id="mini-state" class="font-['VT323'] text-xs text-slate-400">READY</span>
             </div>
             <p id="mini-title" class="text-xs font-bold truncate">
                 {% if first_track %}{{ first_track.title }}{% else %}Selecciona una canción{% endif %}
@@ -404,7 +366,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="prevTrack()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs">⏮</button>
-            <button id="mini-btn-play" onclick="togglePlayPause()" class="w-10 h-9 rounded-lg bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-sm font-bold">▶</button>
+            <button id="mini-btn-play" onclick="playCurrentTrack()" class="w-10 h-9 rounded-lg bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-sm font-bold">▶</button>
             <button onclick="nextTrack()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs">⏭</button>
         </div>
     </div>
@@ -422,8 +384,6 @@
         </a>
     </footer>
 
-    <!-- API Oficial de YouTube -->
-    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
         document.getElementById('ws-share').href += encodeURIComponent(window.location.href);
 
@@ -431,11 +391,6 @@
         let currentIndex = 0;
         let isPlaying = false;
         let isNightMode = false;
-        let ytPlayer = null;
-        let playerReady = false;
-        let pendingAutoplay = false;
-        let progressInterval = null;
-        let isSeeking = false;
 
         // Mostrar mini-reproductor flotante en móvil cuando el Discman sale de pantalla
         const discmanEl = document.getElementById('main-discman');
@@ -453,146 +408,26 @@
             observer.observe(discmanEl);
         }
 
-        function formatTime(seconds) {
-            if (!seconds || isNaN(seconds) || seconds < 0) return "00:00";
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        }
-
-        function startProgressTimer() {
-            stopProgressTimer();
-            progressInterval = setInterval(() => {
-                if (playerReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && !isSeeking) {
-                    const current = ytPlayer.getCurrentTime() || 0;
-                    const duration = ytPlayer.getDuration() || 0;
-                    const formattedCurrent = formatTime(current);
-                    document.getElementById('time-current').innerText = formattedCurrent;
-                    document.getElementById('time-duration').innerText = formatTime(duration);
-                    document.getElementById('mini-time').innerText = formattedCurrent;
-
-                    if (duration > 0) {
-                        const percent = (current / duration) * 100;
-                        document.getElementById('progress-bar').value = percent;
-                    }
-                }
-            }, 500);
-        }
-
-        function stopProgressTimer() {
-            if (progressInterval) {
-                clearInterval(progressInterval);
-                progressInterval = null;
-            }
-        }
-
-        function onSeekInput(percent) {
-            isSeeking = true;
-            if (playerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
-                const duration = ytPlayer.getDuration() || 0;
-                const previewSeconds = (percent / 100) * duration;
-                document.getElementById('time-current').innerText = formatTime(previewSeconds);
-            }
-        }
-
-        function seekAudio(percent) {
-            if (playerReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
-                const duration = ytPlayer.getDuration() || 0;
-                const seekSeconds = (percent / 100) * duration;
-                ytPlayer.seekTo(seekSeconds, true);
-            }
-            isSeeking = false;
-        }
-
-        function onYouTubeIframeAPIReady() {
-            if (!currentYoutubeId) return;
-            ytPlayer = new YT.Player('youtube-player', {
-                height: '150',
-                width: '100%',
-                videoId: currentYoutubeId,
-                playerVars: {
-                    'playsinline': 1,
-                    'controls': 1,
-                    'rel': 0,
-                    'modestbranding': 1,
-                    'origin': window.location.origin
-                },
-                events: {
-                    'onReady': () => {
-                        playerReady = true;
-                        const duration = ytPlayer.getDuration() || 0;
-                        if (duration > 0) {
-                            document.getElementById('time-duration').innerText = formatTime(duration);
-                        }
-                        if (pendingAutoplay) {
-                            ytPlayer.playVideo();
-                            pendingAutoplay = false;
-                        }
-                    },
-                    'onStateChange': onPlayerStateChange,
-                    'onError': onPlayerError
-                }
-            });
-        }
-
-        function onPlayerError(event) {
-            document.getElementById('lcd-state').innerText = 'NO EMBED';
-            const items = document.querySelectorAll('.track-item');
-            if (currentIndex < items.length - 1) {
-                setTimeout(() => items[currentIndex + 1].click(), 1200);
-            }
-        }
-
-        function onPlayerStateChange(event) {
-            const cd = document.getElementById('cd-visual');
-            const btn = document.getElementById('btn-play');
-            const miniBtn = document.getElementById('mini-btn-play');
-
-            if (event.data === YT.PlayerState.BUFFERING) {
-                document.getElementById('lcd-state').innerText = 'LOAD...';
-            } else if (event.data === YT.PlayerState.PLAYING) {
-                cd.classList.add('spinning');
-                btn.innerText = '⏸';
-                miniBtn.innerText = '⏸';
-                document.getElementById('lcd-state').innerText = 'PLAY ▶';
-                isPlaying = true;
-                startProgressTimer();
-                updateActiveTrackUI();
-            } else if (event.data === YT.PlayerState.PAUSED) {
-                cd.classList.remove('spinning');
-                btn.innerText = '▶';
-                miniBtn.innerText = '▶';
-                document.getElementById('lcd-state').innerText = 'PAUSE ❚❚';
-                isPlaying = false;
-                stopProgressTimer();
-                updateActiveTrackUI();
-            } else if (event.data === YT.PlayerState.ENDED) {
-                stopProgressTimer();
-                const items = document.querySelectorAll('.track-item');
-                if (currentIndex < items.length - 1) {
-                    items[currentIndex + 1].click();
-                } else {
-                    stopAudio();
-                }
-            }
+        function buildEmbedUrl(videoId, autoplay = true) {
+            const autoParam = autoplay ? '1' : '0';
+            return `https://www.youtube.com/embed/${videoId}?autoplay=${autoParam}&playsinline=1&rel=0&modestbranding=1`;
         }
 
         function selectTrack(youtubeId, title, artist, lyrics, index = 0) {
             currentYoutubeId = youtubeId;
             currentIndex = index;
+            isPlaying = true;
             const trkLabel = `TRK ${String(index + 1).padStart(2, '0')}`;
 
             document.getElementById('player-title').innerText = title;
             document.getElementById('player-artist').innerText = artist;
             document.getElementById('lcd-track-num').innerText = trkLabel;
-            document.getElementById('lcd-state').innerText = 'LOAD...';
+            document.getElementById('lcd-state').innerText = 'PLAY ▶';
             document.getElementById('mini-title').innerText = title;
             document.getElementById('mini-track-num').innerText = trkLabel;
-            document.getElementById('progress-bar').value = 0;
-            document.getElementById('time-current').innerText = "00:00";
-            document.getElementById('time-duration').innerText = "00:00";
-            document.getElementById('mini-time').innerText = "00:00";
-            
+            document.getElementById('mini-state').innerText = 'PLAY ▶';
+            document.getElementById('cd-visual').classList.add('spinning');
+
             const lyricsContainer = document.getElementById('lyrics-container');
             if (lyrics && lyrics.trim() !== "") {
                 lyricsContainer.innerText = lyrics;
@@ -601,68 +436,38 @@
                 lyricsContainer.innerHTML = '<span class="text-gray-400 not-italic">Esta canción no tiene letra guardada.</span>';
             }
 
-            if (playerReady && ytPlayer) {
-                ytPlayer.loadVideoById(currentYoutubeId);
-                ytPlayer.playVideo();
-                setTimeout(() => {
-                    if (!isPlaying && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
-                        const state = ytPlayer.getPlayerState();
-                        if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
-                            document.getElementById('lcd-state').innerText = 'TAP VIDEO ▲';
-                        }
-                    }
-                }, 1200);
-            } else {
-                pendingAutoplay = true;
+            const iframe = document.getElementById('yt-iframe');
+            if (iframe && currentYoutubeId) {
+                iframe.src = buildEmbedUrl(currentYoutubeId, true);
+            }
+
+            updateActiveTrackUI();
+        }
+
+        function playCurrentTrack() {
+            if (!currentYoutubeId) return;
+            isPlaying = true;
+            document.getElementById('cd-visual').classList.add('spinning');
+            document.getElementById('lcd-state').innerText = 'PLAY ▶';
+            document.getElementById('mini-state').innerText = 'PLAY ▶';
+
+            const iframe = document.getElementById('yt-iframe');
+            if (iframe) {
+                iframe.src = buildEmbedUrl(currentYoutubeId, true);
             }
             updateActiveTrackUI();
         }
 
-        function playAudio() {
-            if (!currentYoutubeId) return;
-            document.getElementById('lcd-state').innerText = 'LOAD...';
-            if (playerReady && ytPlayer) {
-                ytPlayer.playVideo();
-                setTimeout(() => {
-                    if (!isPlaying && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
-                        const state = ytPlayer.getPlayerState();
-                        if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
-                            document.getElementById('lcd-state').innerText = 'TAP VIDEO ▲';
-                        }
-                    }
-                }, 1200);
-            } else {
-                pendingAutoplay = true;
-            }
-        }
-
-        function togglePlayPause() {
-            if (!currentYoutubeId) return;
-            if (isPlaying) {
-                if (playerReady && ytPlayer) ytPlayer.pauseVideo();
-            } else {
-                playAudio();
-            }
-        }
-
         function stopAudio() {
-            const cd = document.getElementById('cd-visual');
-            const btn = document.getElementById('btn-play');
-            const miniBtn = document.getElementById('mini-btn-play');
-
-            stopProgressTimer();
-            if (playerReady && ytPlayer) {
-                ytPlayer.stopVideo();
-                ytPlayer.seekTo(0);
-            }
-            cd.classList.remove('spinning');
-            btn.innerText = '▶';
-            miniBtn.innerText = '▶';
-            document.getElementById('lcd-state').innerText = 'STOP ■';
-            document.getElementById('progress-bar').value = 0;
-            document.getElementById('time-current').innerText = "00:00";
-            document.getElementById('mini-time').innerText = "00:00";
             isPlaying = false;
+            document.getElementById('cd-visual').classList.remove('spinning');
+            document.getElementById('lcd-state').innerText = 'STOP ■';
+            document.getElementById('mini-state').innerText = 'STOP ■';
+
+            const iframe = document.getElementById('yt-iframe');
+            if (iframe && currentYoutubeId) {
+                iframe.src = buildEmbedUrl(currentYoutubeId, false);
+            }
             updateActiveTrackUI();
         }
 
@@ -761,6 +566,8 @@
                 }
             }
         }
+
+        updateActiveTrackUI();
     </script>
 </body>
 </html>
