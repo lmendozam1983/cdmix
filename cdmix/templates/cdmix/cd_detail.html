@@ -244,11 +244,6 @@
 
     <main class="w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
 
-        <!-- Contenedor compatible con iOS/Safari (dimensiones mínimas activas pero invisible) -->
-        <div style="position: fixed; bottom: 0; right: 0; width: 200px; height: 200px; opacity: 0.001; pointer-events: none; z-index: -10; overflow: hidden;">
-            <div id="youtube-player"></div>
-        </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- COLUMNA IZQUIERDA: Visualizador Disco + Post-it + Reproductor Discman (Fija en PC) -->
@@ -278,6 +273,11 @@
                     <div class="flex items-center justify-between text-[10px] font-bold tracking-widest text-slate-600 uppercase px-1">
                         <span>PORTABLE CD PLAYER</span>
                         <span id="disc-status">● AUTO-NEXT ON</span>
+                    </div>
+
+                    <!-- Monitor de Video Universal (Visible y tocable para desbloquear audio en iOS) -->
+                    <div id="yt-monitor-wrapper" class="w-full rounded-xl overflow-hidden border-2 border-slate-400 bg-black shadow-inner relative" style="height: 150px;">
+                        <div id="youtube-player" class="w-full h-full"></div>
                     </div>
 
                     <!-- Pantalla LCD con Línea de Tiempo y Minutos/Segundos -->
@@ -507,13 +507,14 @@
         function onYouTubeIframeAPIReady() {
             if (!currentYoutubeId) return;
             ytPlayer = new YT.Player('youtube-player', {
-                height: '200',
-                width: '200',
+                height: '150',
+                width: '100%',
                 videoId: currentYoutubeId,
                 playerVars: {
                     'playsinline': 1,
-                    'controls': 0,
+                    'controls': 1,
                     'rel': 0,
+                    'modestbranding': 1,
                     'origin': window.location.origin
                 },
                 events: {
@@ -535,7 +536,6 @@
         }
 
         function onPlayerError(event) {
-            // Código 101 o 150 = el dueño del video bloqueó la reproducción externa en YouTube
             document.getElementById('lcd-state').innerText = 'NO EMBED';
             const items = document.querySelectorAll('.track-item');
             if (currentIndex < items.length - 1) {
@@ -604,6 +604,14 @@
             if (playerReady && ytPlayer) {
                 ytPlayer.loadVideoById(currentYoutubeId);
                 ytPlayer.playVideo();
+                setTimeout(() => {
+                    if (!isPlaying && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+                        const state = ytPlayer.getPlayerState();
+                        if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+                            document.getElementById('lcd-state').innerText = 'TAP VIDEO ▲';
+                        }
+                    }
+                }, 1200);
             } else {
                 pendingAutoplay = true;
             }
@@ -615,6 +623,14 @@
             document.getElementById('lcd-state').innerText = 'LOAD...';
             if (playerReady && ytPlayer) {
                 ytPlayer.playVideo();
+                setTimeout(() => {
+                    if (!isPlaying && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+                        const state = ytPlayer.getPlayerState();
+                        if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+                            document.getElementById('lcd-state').innerText = 'TAP VIDEO ▲';
+                        }
+                    }
+                }, 1200);
             } else {
                 pendingAutoplay = true;
             }
